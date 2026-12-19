@@ -12,6 +12,7 @@ import httpx
 from aws_lambda_typing import context as lambda_context
 
 METRICS_NAMESPACE = "MathPracs/PaymentReminders"
+PAYMENT_LINK_NOTICE = "To make a payment, please visit: https://app.mathpracs.com"
 cloudwatch_client = boto3.client('cloudwatch')
 
 
@@ -210,7 +211,8 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                 new_balance = round(previous_balance + total_amount_due, 2)
 
                 message_body = (f"Hello, the amount due for {expected_session_name_for_student} with MathPracs for last week ({week_start} to {week_end}) is ${total_amount_due:.2f} {calculation}.\n\n"
-                                f"Total balance: ${previous_balance:.2f} (previous balance) + ${total_amount_due:.2f} = ${new_balance:.2f}")
+                                f"Total balance: ${previous_balance:.2f} (previous balance) + ${total_amount_due:.2f} = ${new_balance:.2f}\n\n"
+                                f"{PAYMENT_LINK_NOTICE}")
 
                 print(f"Sending Discord message: {message_body}")
                 try:
