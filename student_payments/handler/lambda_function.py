@@ -303,7 +303,8 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                     continue
 
                 message_body = (f"Hello, please clear the outstanding balance for {expected_session_name_for_student} with MathPracs.\n\n"
-                                f"Outstanding balance: ${previous_balance:.2f}")
+                                f"Outstanding balance: ${previous_balance:.2f}\n\n"
+                                f"{PAYMENT_LINK_NOTICE}")
 
                 print(f"Sending Discord message: {message_body}")
                 try:
