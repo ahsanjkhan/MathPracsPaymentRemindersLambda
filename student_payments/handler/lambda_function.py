@@ -256,7 +256,8 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                         'amount': Decimal(str(total_amount_due)),
                         'timestamp': now_utc,
                         'transactionType': transaction_type,
-                        'reason': 'weekly_charge'
+                        'reason': 'weekly_charge',
+                        'note': f"{week_start} to {week_end}: " + calculation.strip('()').replace('\\*', '*')
                     })
                     count_transactions_recorded += 1
                 except Exception as e:
