@@ -169,10 +169,13 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
             if total_due_for_sessions > 0 or total_due_for_no_shows > 0:
                 if total_due_for_sessions > 0 and total_due_for_no_shows > 0:
                     calculation = f"({hourly_rate:.2f}\*{total_session_hours:.2f} for sessions + {no_show_rate:.2f}\*{total_no_show_hours:.2f} for no-shows)"
+                    note = f"{week_start} to {week_end}: {hourly_rate:.2f}*{total_session_hours:.2f} for sessions + {no_show_rate:.2f}*{total_no_show_hours:.2f} for no-shows"
                 elif total_due_for_sessions > 0 and total_due_for_no_shows <= 0:
                     calculation = f"({hourly_rate:.2f}\*{total_session_hours:.2f})"
+                    note = f"{week_start} to {week_end}: {hourly_rate:.2f}*{total_session_hours:.2f} for sessions"
                 else:
                     calculation = f"({no_show_rate:.2f}\*{total_no_show_hours:.2f} for no-shows)"
+                    note = f"{week_start} to {week_end}: {no_show_rate:.2f}*{total_no_show_hours:.2f} for no-shows"
 
                 total_amount_due = round(total_due_for_sessions + total_due_for_no_shows, 2)
 
@@ -255,7 +258,9 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                         'actionBy': 'mathpracs-student-payment-reminder',
                         'amount': Decimal(str(total_amount_due)),
                         'timestamp': now_utc,
-                        'transactionType': transaction_type
+                        'transactionType': transaction_type,
+                        'reason': 'weekly_charge',
+                        'note': note
                     })
                     count_transactions_recorded += 1
                 except Exception as e:
