@@ -249,6 +249,11 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                     now_utc = datetime.now(timezone.utc).isoformat()
                     transaction_type = 'DEBIT'
                     transaction_key = transaction_type + '#' + now_utc
+                    note_parts = []
+                    if total_due_for_sessions > 0:
+                        note_parts.append(f"{hourly_rate:.2f}*{total_session_hours:.2f} for sessions")
+                    if total_due_for_no_shows > 0:
+                        note_parts.append(f"{no_show_rate:.2f}*{total_no_show_hours:.2f} for no-shows")
                     transactions_table.put_item(Item={
                         'studentName': student_name,
                         'transactionKey': transaction_key,
@@ -257,7 +262,7 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                         'timestamp': now_utc,
                         'transactionType': transaction_type,
                         'reason': 'weekly_charge',
-                        'note': f"{week_start} to {week_end}: " + calculation.strip('()').replace('\\*', '*')
+                        'note': f"{week_start} to {week_end}: {' + '.join(note_parts)}"
                     })
                     count_transactions_recorded += 1
                 except Exception as e:
