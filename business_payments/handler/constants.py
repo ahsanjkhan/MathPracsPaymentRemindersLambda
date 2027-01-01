@@ -32,6 +32,7 @@ DYNAMODB_KEY_AMOUNT = 'amount'
 DYNAMODB_KEY_TIMESTAMP = 'timestamp'
 DYNAMODB_KEY_TRANSACTION_TYPE = 'transactionType'
 DYNAMODB_KEY_CATEGORY = 'category'
+DYNAMODB_KEY_NOTE = 'note'
 
 # DynamoDB operations
 DYNAMODB_UPDATE_EXPRESSION = 'SET processed_discord = :val'
