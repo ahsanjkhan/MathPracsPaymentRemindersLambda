@@ -117,7 +117,7 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
         outstanding_by_partner = get_outstanding_owed_to_partner(business_internal_debts)
 
         tutor_totals_by_partner = {partner: round(sum(amount for _, amount in tutor_payments_by_partner[partner]), 2) for partner in PARTNERS}
-        expense_totals_by_partner = {partner: round(sum(amount for _, amount in expenses_by_partner[partner]), 2) for partner in PARTNERS}
+        expense_totals_by_partner = {partner: round(sum(amount for _, amount, _ in expenses_by_partner[partner]), 2) for partner in PARTNERS}
 
         ahsan_owes_muaz = round(PARTNER_SPLIT * collected_by_partner[PARTNER_AHSAN] + PARTNER_SPLIT * tutor_totals_by_partner[PARTNER_MUAZ] + PARTNER_SPLIT * expense_totals_by_partner[PARTNER_MUAZ], 2)
         muaz_owes_ahsan = round(PARTNER_SPLIT * collected_by_partner[PARTNER_MUAZ] + PARTNER_SPLIT * tutor_totals_by_partner[PARTNER_AHSAN] + PARTNER_SPLIT * expense_totals_by_partner[PARTNER_AHSAN], 2)
@@ -276,7 +276,7 @@ def get_tutor_payments_sent_by_partner(tutor_transactions: List[Dict], tutor_nam
 
     return payments
 
-def get_business_expenses_paid_by_partner(business_expenses: List[Dict], start_time: str, end_time: str) -> Dict[str, List[Tuple[str, float]]]:
+def get_business_expenses_paid_by_partner(business_expenses: List[Dict], start_time: str, end_time: str) -> Dict[str, List[Tuple[str, float, str]]]:
     expenses = {partner: [] for partner in PARTNERS}
 
     for expense in business_expenses:
@@ -284,7 +284,7 @@ def get_business_expenses_paid_by_partner(business_expenses: List[Dict], start_t
         if action_by in PARTNERS and is_in_time_range(expense, start_time, end_time):
             category = expense.get(DYNAMODB_KEY_CATEGORY)
             category_name = EXPENSE_CATEGORY_DISPLAY_NAMES.get(category, category)
-            expenses[action_by].append((category_name, round(float(expense.get(DYNAMODB_KEY_AMOUNT, 0)), 2)))
+            expenses[action_by].append((category_name, round(float(expense.get(DYNAMODB_KEY_AMOUNT, 0)), 2), expense.get(DYNAMODB_KEY_NOTE)))
 
     return expenses
 
@@ -310,7 +310,7 @@ def format_owed(owed_to: Union[str, None], amount: float) -> str:
     return f"{PARTNER_DISPLAY_NAMES[owed_by]} owes {PARTNER_DISPLAY_NAMES[owed_to]} ${amount:.2f}"
 
 def build_message(period_start: str, period_end: str, collected_by_partner: Dict[str, float], tutor_payments_by_partner: Dict[str, List[Tuple[str, float]]],
-                  tutor_totals_by_partner: Dict[str, float], expenses_by_partner: Dict[str, List[Tuple[str, float]]],
+                  tutor_totals_by_partner: Dict[str, float], expenses_by_partner: Dict[str, List[Tuple[str, float, str]]],
                   expense_totals_by_partner: Dict[str, float], net_amount: float, net_owed_to: Union[str, None],
                   total_owed_to_ahsan: float, total_owed_to_muaz: float) -> str:
     lines = [f"Business payments from {period_start} to {period_end}:", ""]
@@ -327,10 +327,10 @@ def build_message(period_start: str, period_end: str, collected_by_partner: Dict
 
     for partner in PARTNERS:
         other_partner = PARTNER_MUAZ if partner == PARTNER_AHSAN else PARTNER_AHSAN
-        expenses = expenses_by_partner[partner]
-        itemized = f" ({', '.join(f'{name} ${amount:.2f}' for name, amount in expenses)})" if expenses else ""
-        lines.append(f"{PARTNER_DISPLAY_NAMES[partner]} paid business expenses ${expense_totals_by_partner[partner]:.2f}{itemized} → "
+        lines.append(f"{PARTNER_DISPLAY_NAMES[partner]} paid business expenses ${expense_totals_by_partner[partner]:.2f} → "
                      f"{PARTNER_DISPLAY_NAMES[other_partner]} owes {PARTNER_DISPLAY_NAMES[partner]} ${PARTNER_SPLIT * expense_totals_by_partner[partner]:.2f}")
+        for category_name, amount, note in expenses_by_partner[partner]:
+            lines.append(f"- {category_name} ${amount:.2f} ({note})")
 
     lines.append("")
     lines.append(f"Net: {format_owed(net_owed_to, net_amount)}")

@@ -28,7 +28,7 @@ The business payment reminders add up, for the previous month (starting 2026-09-
 
 The Muaz-only adjustments are an off-the-books calculation and write nothing to DynamoDB. The business payment reminders split everything 50/50, but Muaz keeps all the profit from the Muaz-only students (listed in `muaz_only_adjustments/handler/constants.py`). For the previous month (starting 2026-09-13), the adjustment adds up what those students paid (CREDITs recorded by Ahsan or Muaz in the Transactions DynamoDB Table) minus what their tutors earned for their sessions (Sessions DynamoDB Table, at each tutor's hourly rate). Ahsan sends Muaz half of the total, or Muaz sends Ahsan half when it is negative.
 
-Finally, it integrates with Discord API to send out the reminder message. The business payment reminder message itemizes each amount and shows the total still outstanding between Ahsan and Muaz.
+Finally, it integrates with Discord API to send out the reminder message. The business payment reminder message itemizes each amount, lists each business expense with its note, and shows the total still outstanding between Ahsan and Muaz.
 
 ### What Are The Components
 
