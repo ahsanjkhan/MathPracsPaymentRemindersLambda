@@ -135,7 +135,8 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                 session_hours = round(session_minutes / MINUTES_PER_HOUR, 2)
                 no_show_hours = round(no_show_minutes / MINUTES_PER_HOUR, 2)
 
-                amount_due = round((session_hours * tutor_salary_rate) + (no_show_hours * tutor_salary_rate), 2)
+                no_show_rate = round(tutor_salary_rate * NO_SHOW_PAY_MULTIPLIER, 2)
+                amount_due = round((session_hours * tutor_salary_rate) + (no_show_hours * no_show_rate), 2)
 
                 uid = f"{tutor_calendar_name}#{month_start}#{month_end}"
 
@@ -169,7 +170,7 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                 previous_owed = round(0.0 - float(tutors_table_item.get(DYNAMODB_KEY_BALANCE) or 0), 2)
                 new_owed = round(previous_owed + amount_due, 2)
 
-                message_body = (f"The total payment for {tutor_calendar_name} from {month_start} to {month_end} due is ${amount_due:.2f} ({tutor_salary_rate:.2f}\*{session_hours:.2f} for sessions + {tutor_salary_rate:.2f}\*{no_show_hours:.2f} for no-shows).\n\n"
+                message_body = (f"The total payment for {tutor_calendar_name} from {month_start} to {month_end} due is ${amount_due:.2f} ({tutor_salary_rate:.2f}\*{session_hours:.2f} for sessions + {no_show_rate:.2f}\*{no_show_hours:.2f} for no-shows).\n\n"
                                 f"Total owed: {format_dollars(previous_owed)} (previous balance) + ${amount_due:.2f} = {format_dollars(new_owed)}")
 
                 print(f"Sending Discord message: {message_body}")
