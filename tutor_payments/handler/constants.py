@@ -86,6 +86,7 @@ DATE_FORMAT = '%Y-%m-%d'
 
 # No-show identifier
 NO_SHOW_SEARCH_TERM = '(no-show)'
+NO_SHOW_PAY_MULTIPLIER = 0.5
 
 # DynamoDB operations
 DYNAMODB_UPDATE_EXPRESSION = 'SET processed_discord = :val'

@@ -96,6 +96,9 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                     emit_metric("TutorInfoDDB", "InvalidHourlyRate")
                     raise
 
+                if is_no_show_event(student_name + SESSION_NAME_SUFFIX, session[DYNAMODB_KEY_SUMMARY]):
+                    tutor_rate = round(tutor_rate * NO_SHOW_PAY_MULTIPLIER, 2)
+
                 tutor_cost += get_session_hours(session) * tutor_rate
 
             tutor_cost = round(tutor_cost, 2)
