@@ -30,6 +30,8 @@ The Muaz-only adjustments are an off-the-books calculation and write nothing to 
 
 Finally, it integrates with Discord API to send out the reminder message. The business payment reminder message itemizes each amount, lists each business expense with its note, and shows the total still outstanding between Ahsan and Muaz.
 
+When anything fails, the Lambda logs it and records a failure in CloudWatch. Each Lambda has one alarm, with the same name as the Lambda, and the alarm notifier Lambda posts it to Discord with a link to that Lambda's logs, where the exact reason is.
+
 ### What Are The Components
 
-AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, Discord API.
+AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, AWS CloudWatch, Discord API.
